@@ -1,0 +1,71 @@
+% SPDX-FileCopyrightText: 2026 Frank Langbein <frank@langbein.org>
+% SPDX-License-Identifier: LPPL-1.3c
+\section{Lists}\label{sec:lists}
+
+Lists break a sequence of points out of the running text. Their items are
+set closer together than paragraphs, a quarter of a line apart, so that a
+list reads as one unit; a paragraph inside an item keeps the full
+paragraph space, so that it can still be told from the next item.
+
+\subsection{Bulleted lists}
+
+A bulleted list for points without an order:
+\begin{itemize}
+  \item a short item;
+  \item a longer item, which runs on for more than one line so that the
+    hanging indentation of its second line is visible under the first;
+  \item an item with a nested list:
+    \begin{itemize}
+      \item the first point of the inner list;
+      \item the second point, which has a list of its own:
+        \begin{itemize}
+          \item a third level;
+          \item and its second item.
+        \end{itemize}
+      \item back on the second level.
+    \end{itemize}
+  \item an item with two paragraphs.
+
+    The second paragraph of the item, separated by the full paragraph
+    space and aligned with the text of the item.
+  \item the last item.
+\end{itemize}
+
+\subsection{Numbered lists}
+
+A numbered list for steps that happen in order, or points referred to
+later by number:
+\begin{enumerate}
+  \item Prepare the source files.\label{item:prepare}
+  \item Build the document:
+    \begin{enumerate}
+      \item run the engine once to collect labels;
+      \item run the bibliography and glossary tools;
+      \item run the engine again until the cross-references settle.
+    \end{enumerate}
+  \item Check the log for warnings, and the pages for anything the log
+    does not report.
+  \item Repeat from step~\ref{item:prepare} after every change.
+\end{enumerate}
+
+\subsection{Description lists}
+
+A description list pairs terms with explanations:
+\begin{description}
+  \item[Measure] The length of a line of text, here about eighty-five
+    characters.
+  \item[Leading] The distance from one baseline to the next; the word
+    comes from the strips of lead once placed between lines of type.
+  \item[Kerning] An adjustment of the space between two particular
+    letters, such as A and V, so that the pair looks evenly spaced.
+  \item[A rather long term that needs more room] An explanation for a
+    term that is itself long enough to fill much of the line.
+\end{description}
+
+A list can also follow a paragraph directly, with a colon:
+\begin{itemize}
+  \item without an empty line before it,
+  \item and continue in the same paragraph afterwards.
+\end{itemize}
+which is the case here: this text belongs to the paragraph that began
+before the list.

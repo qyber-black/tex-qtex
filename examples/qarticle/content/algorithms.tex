@@ -1,0 +1,72 @@
+% SPDX-FileCopyrightText: 2026 Frank Langbein <frank@langbein.org>
+% SPDX-License-Identifier: LPPL-1.3c
+\section{Algorithms and Program Code}\label{sec:algorithms}
+
+An algorithm is best given in pseudocode, which states the steps without
+the details of a programming language. \Cref{alg:euclid} is Euclid's
+algorithm for the greatest common divisor, which rests on \cref{lem:gcd};
+\cref{alg:binsearch} is a binary search.
+
+\begin{algorithm}[tbp]
+  \caption{Euclid's algorithm for the greatest common divisor.}
+  \label{alg:euclid}
+  \begin{algorithmic}[1]
+    \Require integers $a \ge 0$ and $b \ge 0$, not both zero
+    \Ensure $\gcd(a, b)$
+    \Function{Gcd}{$a, b$}
+      \While{$b \ne 0$}
+        \State $(a, b) \gets (b, a \bmod b)$
+      \EndWhile
+      \State \Return $a$
+    \EndFunction
+  \end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[tbp]
+  \caption{Binary search in a sorted array.}
+  \label{alg:binsearch}
+  \begin{algorithmic}[1]
+    \Require a sorted array $A[0 \dots n-1]$ and a value $v$
+    \Ensure an index $i$ with $A[i] = v$, or $-1$ if there is none
+    \State $\mathit{lo} \gets 0$, $\mathit{hi} \gets n - 1$
+    \While{$\mathit{lo} \le \mathit{hi}$}
+      \State $m \gets \lfloor (\mathit{lo} + \mathit{hi}) / 2 \rfloor$
+      \If{$A[m] = v$}
+        \State \Return $m$
+      \ElsIf{$A[m] < v$}
+        \State $\mathit{lo} \gets m + 1$ \Comment{the value is to the right}
+      \Else
+        \State $\mathit{hi} \gets m - 1$ \Comment{the value is to the left}
+      \EndIf
+    \EndWhile
+    \State \Return $-1$
+  \end{algorithmic}
+\end{algorithm}
+
+\subsection{Program code}
+
+Program code is set in the typewriter font, with its line breaks and
+indentation kept. The \texttt{listings} package numbers the lines and can
+frame the listing; \cref{lst:gcd} is \cref{alg:euclid} in Python. A
+captioned listing is best made a float (\texttt{float=tbp}), like a
+figure, so that a page break cannot separate its last line from its
+closing rule.
+
+\begin{lstlisting}[language=Python, float=tbp, caption={Euclid's algorithm in Python.}, label={lst:gcd}]
+def gcd(a: int, b: int) -> int:
+    """Return the greatest common divisor of a and b."""
+    while b != 0:
+        a, b = b, a % b
+    return a
+
+
+print(gcd(1071, 462))  # prints 21
+\end{lstlisting}
+
+Short commands in running text use \verb|\code|, which also breaks long
+names sensibly: \code{collections.OrderedDict.move_to_end}. A command line
+can be shown with \texttt{verbatim}:
+
+\begin{verbatim}
+latexmk -lualatex -interaction=nonstopmode book.tex
+\end{verbatim}

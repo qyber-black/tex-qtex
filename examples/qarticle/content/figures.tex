@@ -1,0 +1,134 @@
+% SPDX-FileCopyrightText: 2026 Frank Langbein <frank@langbein.org>
+% SPDX-License-Identifier: LPPL-1.3c
+\section{Figures}\label{sec:figures}
+
+Figures float: \LaTeX{} places them at the top or bottom of a page, or on a
+page of their own, wherever they fit best near their first mention, and the
+text flows around them. The caption goes below a figure. \Cref{fig:single}
+is a single image, \cref{fig:sub} a group of four with their own captions,
+\cref{fig:tikz} a drawing made in \LaTeX{} with TikZ and \cref{fig:plot} a
+plot of two functions with \texttt{pgfplots}.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=0.6\linewidth]{example-image-a}
+  \caption{A single image. The caption explains what is shown; its first
+    sentence also serves as the entry in the list of figures unless a short
+    caption is given.}
+  \label{fig:single}
+\end{figure}
+
+\begin{figure}[tbp]
+  \centering
+  \begin{subfigure}[b]{0.45\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{example-image-a}
+    \caption{The first image.}\label{fig:sub:a}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.45\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{example-image-b}
+    \caption{The second image.}\label{fig:sub:b}
+  \end{subfigure}
+
+  \medskip
+  \begin{subfigure}[b]{0.45\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{example-image-c}
+    \caption{The third image, with a caption long enough to wrap.}\label{fig:sub:c}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.45\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{example-image}
+    \caption{The fourth image.}\label{fig:sub:d}
+  \end{subfigure}
+  \caption{Four images in one figure, each with its own caption and label;
+    \cref{fig:sub:c} refers to one of them.}
+  \label{fig:sub}
+\end{figure}
+
+\subsection{Drawings and plots}
+
+A diagram drawn with TikZ uses the document's fonts for its labels, so that
+it matches the text. \Cref{fig:tikz} shows the stages a document goes
+through.
+
+\begin{figure}[tbp]
+  \centering
+  \begin{tikzpicture}[node distance=2.4cm, every node/.style={font=\small},
+      box/.style={draw, rounded corners, minimum width=2cm, minimum height=0.9cm, align=center}]
+    \node[box] (src) {Source\\(\texttt{.tex})};
+    \node[box, right of=src] (eng) {Engine};
+    \node[box, right of=eng] (pdf) {\acrshort{pdf}};
+    \node[box, below of=eng, node distance=1.6cm] (aux) {Bibliography\\and glossary};
+    \draw[->] (src) -- (eng);
+    \draw[->] (eng) -- (pdf);
+    \draw[->] (eng) to[bend right=20] (aux);
+    \draw[->] (aux) to[bend right=20] (eng);
+  \end{tikzpicture}
+  \caption{From source to \acrshort{pdf}: the engine runs until the
+    references it collects settle.}
+  \label{fig:tikz}
+\end{figure}
+
+\begin{figure}[tbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[width=0.8\linewidth, height=6cm, xlabel={$x$}, ylabel={$y$},
+        domain=0:6.283, samples=100, legend pos=south west, grid=major]
+      \addplot[thick, blue] {sin(deg(x))};
+      \addplot[thick, red, dashed] {cos(deg(x))};
+      \legend{$\sin x$, $\cos x$}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{The sine and cosine over one period, plotted with
+    \texttt{pgfplots}; the tick labels are set in the document's font.}
+  \label{fig:plot}
+\end{figure}
+
+\subsection{Wide figures and many floats}
+
+A figure can extend into the margins with \texttt{fullwidthfigure}, as
+\cref{fig:wide} does. The figures after it come in quick succession, more
+than fit near their mention, so that \LaTeX{} has to move some of them on
+and collect others on a page of their own.
+
+\begin{fullwidthfigure}[tbp]
+  \includegraphics[width=\linewidth,height=4cm]{example-image-golden}
+  \caption{A figure as wide as the text and both margin overhangs.}
+  \label{fig:wide}
+\end{fullwidthfigure}
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=0.45\linewidth]{example-image-b}
+  \caption{The first of several floats in a row.}
+  \label{fig:many1}
+\end{figure}
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=0.45\linewidth]{example-image-c}
+  \caption{The second of several floats in a row.}
+  \label{fig:many2}
+\end{figure}
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=0.8\linewidth]{example-image-a}
+  \caption{A figure that may only go on a page of floats.}
+  \label{fig:many3}
+\end{figure}
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=0.8\linewidth]{example-image-b}
+  \caption{A second figure for a page of floats.}
+  \label{fig:many4}
+\end{figure}
+
+Text continues while the figures wait for their place. When a figure
+appears far from its mention, a reference by number and page helps the
+reader: \cref{fig:many3} is on page~\pageref{fig:many3}. Placement can be
+influenced by the options of the float environment, but the defaults of
+the classes are chosen so that most documents need none.

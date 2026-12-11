@@ -1,0 +1,38 @@
+% SPDX-FileCopyrightText: 2026 Frank Langbein <frank@langbein.org>
+% SPDX-License-Identifier: LPPL-1.3c
+\chapter{Citations, Acronyms and Cross-References}\label{ch:references}
+
+\section{Citations}
+
+A citation in parentheses names the source after a statement
+\citep{lamport1994latex}; a textual citation makes the source part of the
+sentence, as in \citet{mittelbach2004companion}. Several sources can be
+cited together \citep{knuth1984texbook,lamport1994latex,mittelbach2004companion},
+and a citation can carry a page or a remark \citep[ch.~14]{knuth1984texbook}.
+The bibliography at the end lists every cited work; entries with a
+\acrshort{doi} link to it \citep{example2020article,example2022conference},
+and an online source can give its address \citep{example2024online}. A
+thesis is cited like any other work \citep{example2019thesis}.
+Always use \verb|\citep| or \verb|\citet|: a bare \verb|\cite| gives a
+warning and falls back to \verb|\citep|.
+
+\section{Acronyms}
+
+An acronym is written out in full the first time it appears and
+abbreviated afterwards: the \gls{pdf} format, then simply \gls{pdf}. The
+same holds for \gls{otf}, \gls{tfm} and \gls{url}; a plural is formed with
+\verb|\glspl|, as in two \glspl{url}. The full form can always be asked
+for, as in \acrlong{fft}, and so can the short one, \acrshort{fft}. The list
+of acronyms in the front matter is made from the same definitions, which the
+class reads from \texttt{acronyms.tex};
+\verb|\renewcommand{\qtexacronymfile}{other.tex}| names another file.
+
+\section{Cross-references}
+
+Labels and references tie the parts of a document together. A reference
+gives the number of the thing it refers to, and \texttt{cleveref} adds its
+name: \cref{ch:text}, \cref{sec:footnotes}, \cref{eq:gauss},
+\cref{eq:binomial}, \cref{thm:primes}, \cref{def:prime}, \cref{tab:long},
+\cref{fig:plot}, \cref{alg:binsearch} and \cref{lst:gcd}. A reference can
+also give a page: \cref{tab:wide} is on page~\pageref{tab:wide}. In the
+\acrshort{pdf} every reference is a link to its target.

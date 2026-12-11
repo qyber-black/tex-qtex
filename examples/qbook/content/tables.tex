@@ -1,0 +1,172 @@
+% SPDX-FileCopyrightText: 2026 Frank Langbein <frank@langbein.org>
+% SPDX-License-Identifier: LPPL-1.3c
+\chapter{Tables}\label{ch:tables}
+
+A table presents values for comparison, so its first job is to make the
+comparison easy: columns of numbers aligned on the decimal marker, few
+rules, and no vertical lines. The values in this chapter are illustrative.
+\Cref{tab:simple} uses the three horizontal rules of the \texttt{booktabs}
+package and nothing else.
+
+\begin{table}[tbp]
+  \centering
+  \caption{A simple table with three rules. Figures in tables are tabular,
+    so the digits of each column line up.}
+  \label{tab:simple}
+  \begin{tabular}{lrrr}
+    \toprule
+    Item & Count & Mean & Maximum \\
+    \midrule
+    Alpha   &   12 &  1.11 &  4.70 \\
+    Beta    &  187 & 10.08 & 99.10 \\
+    Gamma   &    9 &  0.41 &  1.00 \\
+    Delta   & 1024 &  7.77 & 11.11 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Aligning on the decimal marker}
+
+The \texttt{siunitx} column type \texttt{S} aligns numbers on their decimal
+marker whatever their number of digits, and formats exponents and
+uncertainties consistently, as \cref{tab:siunitx} shows. Its header cells
+are put in braces so that they are not read as numbers.
+
+\begin{table}[tbp]
+  \centering
+  \caption[Numbers aligned with siunitx]{Numbers aligned on the decimal
+    marker with the \texttt{S} column type of \texttt{siunitx}. The short
+    caption in brackets is what the list of tables shows.}
+  \label{tab:siunitx}
+  \begin{tabular}{l S[table-format=3.3] S[table-format=1.2e-1] S[table-format=2.1(2)]}
+    \toprule
+    {Sample} & {Length / \si{\milli\metre}} & {Rate / \si{\per\second}} & {Score} \\
+    \midrule
+    A & 1.5   & 2.1e-3 & 12.3(4)  \\
+    B & 12.25 & 4.75e-2 & 9.8(12) \\
+    C & 123.125 & 1.0e-1 & 15.0(3) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Text in tables}
+
+Columns of text need a width so that their cells can wrap. The
+\texttt{tabularx} environment spreads the remaining width over its
+\texttt{X} columns, as in \cref{tab:tabularx}; notes below a table, as in
+\cref{tab:notes}, come from \texttt{threeparttable}.
+
+\begin{table}[tbp]
+  \centering
+  \caption{A table of text with wrapping columns.}
+  \label{tab:tabularx}
+  \begin{tabularx}{\textwidth}{@{}l X X@{}}
+    \toprule
+    Element & Purpose & Advice \\
+    \midrule
+    Caption & Says what the table shows and how to read it. & Put it above
+      the table, where the reader starts. \\
+    Header & Names each column and gives its unit. & Keep it short; move
+      explanations into the caption. \\
+    Rules & Separate the header from the body and close the table. & Three
+      are usually enough; avoid vertical lines. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[tbp]
+  \centering
+  \begin{threeparttable}
+    \caption{A table with notes and a cell spanning rows.}
+    \label{tab:notes}
+    \begin{tabular}{llr}
+      \toprule
+      Group & Member & Value\tnote{a} \\
+      \midrule
+      \multirow{2}{*}{First}  & one & 0.50 \\
+                              & two & 0.75\tnote{b} \\
+      \midrule
+      \multirow{2}{*}{Second} & three & 1.25 \\
+                              & four  & 2.00 \\
+      \bottomrule
+    \end{tabular}
+    \begin{tablenotes}\footnotesize
+      \item[a] Illustrative values in arbitrary units.
+      \item[b] A note on a single cell.
+    \end{tablenotes}
+  \end{threeparttable}
+\end{table}
+
+\section{Long tables}
+
+A table longer than a page continues on the next, repeating its header,
+which is what \texttt{longtable} does. \Cref{tab:long} lists the squares,
+cubes and square roots of the first forty natural numbers.
+
+{\small
+\begin{longtable}{rrrr}
+  \caption{A table over several pages: powers and roots.}\label{tab:long}\\
+  \toprule
+  $n$ & $n^2$ & $n^3$ & $\sqrt{n}$ \\
+  \midrule
+  \endfirsthead
+  \caption[]{A table over several pages (continued).}\\
+  \toprule
+  $n$ & $n^2$ & $n^3$ & $\sqrt{n}$ \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  1 & 1 & 1 & 1.000 \\ 2 & 4 & 8 & 1.414 \\ 3 & 9 & 27 & 1.732 \\
+  4 & 16 & 64 & 2.000 \\ 5 & 25 & 125 & 2.236 \\ 6 & 36 & 216 & 2.449 \\
+  7 & 49 & 343 & 2.646 \\ 8 & 64 & 512 & 2.828 \\ 9 & 81 & 729 & 3.000 \\
+  10 & 100 & 1000 & 3.162 \\ 11 & 121 & 1331 & 3.317 \\ 12 & 144 & 1728 & 3.464 \\
+  13 & 169 & 2197 & 3.606 \\ 14 & 196 & 2744 & 3.742 \\ 15 & 225 & 3375 & 3.873 \\
+  16 & 256 & 4096 & 4.000 \\ 17 & 289 & 4913 & 4.123 \\ 18 & 324 & 5832 & 4.243 \\
+  19 & 361 & 6859 & 4.359 \\ 20 & 400 & 8000 & 4.472 \\ 21 & 441 & 9261 & 4.583 \\
+  22 & 484 & 10648 & 4.690 \\ 23 & 529 & 12167 & 4.796 \\ 24 & 576 & 13824 & 4.899 \\
+  25 & 625 & 15625 & 5.000 \\ 26 & 676 & 17576 & 5.099 \\ 27 & 729 & 19683 & 5.196 \\
+  28 & 784 & 21952 & 5.292 \\ 29 & 841 & 24389 & 5.385 \\ 30 & 900 & 27000 & 5.477 \\
+  31 & 961 & 29791 & 5.568 \\ 32 & 1024 & 32768 & 5.657 \\ 33 & 1089 & 35937 & 5.745 \\
+  34 & 1156 & 39304 & 5.831 \\ 35 & 1225 & 42875 & 5.916 \\ 36 & 1296 & 46656 & 6.000 \\
+  37 & 1369 & 50653 & 6.083 \\ 38 & 1444 & 54872 & 6.164 \\ 39 & 1521 & 59319 & 6.245 \\
+  40 & 1600 & 64000 & 6.325 \\
+\end{longtable}
+}
+
+\section{Other table interfaces}
+
+The \texttt{tabularray} package describes a table's layout by keys rather
+than by column letters; \cref{tab:tblr} uses it, and its figures are tabular
+too. Its years are those in which the languages first appeared.
+
+\begin{table}[tbp]
+  \centering
+  \caption{A table made with \texttt{tabularray}: some programming languages,
+    the year they appeared and the length of their names.}
+  \label{tab:tblr}
+  \begin{tblr}{colspec={lrr}, row{1}={font=\bfseries}, hline{1,Z}={0.08em}, hline{2}={0.05em}}
+    Language & Year & Letters \\
+    Fortran  & 1957 & 7 \\
+    Lisp     & 1958 & 4 \\
+    C        & 1972 & 1 \\
+    Python   & 1991 & 6 \\
+  \end{tblr}
+\end{table}
+
+A table wider than the text can extend into the margins with
+\texttt{fullwidthtable}, as \cref{tab:wide} does.
+
+\begin{fullwidthtable}[tbp]
+  \caption{A wide table that extends into both margins.}
+  \label{tab:wide}
+  \begin{tabular}{lrrrrrrrrrr}
+    \toprule
+    Series & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 \\
+    \midrule
+    Linear      & 1.0 & 2.0 & 3.0 & 4.0 & 5.0 & 6.0 & 7.0 & 8.0 & 9.0 & 10.0 \\
+    Quadratic   & 1.0 & 4.0 & 9.0 & 16.0 & 25.0 & 36.0 & 49.0 & 64.0 & 81.0 & 100.0 \\
+    Logarithmic & 0.00 & 0.69 & 1.10 & 1.39 & 1.61 & 1.79 & 1.95 & 2.08 & 2.20 & 2.30 \\
+    \bottomrule
+  \end{tabular}
+\end{fullwidthtable}

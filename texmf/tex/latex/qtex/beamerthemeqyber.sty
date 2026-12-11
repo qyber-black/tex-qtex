@@ -3,6 +3,7 @@
 % SPDX-FileCopyrightText: 2026 Frank Langbein <frank@langbein.org>
 % SPDX-License-Identifier: LPPL-1.3c
 
+\ProvidesPackage{beamerthemeqyber}[2026/12/11 Qyber beamer theme]
 \mode<presentation>
 
 % Requirement
@@ -23,7 +24,10 @@
 \setbeamertemplate{navigation symbols}{}
 \setbeamertemplate{blocks}[qyber]
 
-%\usefonttheme{professionalfonts} % using non standard fonts for beamer
+% qtex sets the text and mathematics fonts (Source Sans digits, newtxsf
+% letters); without professionalfonts beamer replaces the mathematics
+% fonts at \begin{document}, and digits in formulas came out serif.
+\usefonttheme{professionalfonts}
 \usefonttheme{structurebold} % default family is serif
 
 \setbeamersize{text margin left=12pt,text margin right=12pt}

@@ -18,3 +18,9 @@ path = "examples/qslides/refs.bib"
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Frank Langbein <frank@langbein.org>"
 SPDX-License-Identifier = "LPPL-1.3c"
+
+[[annotations]]
+path = "texmf/fonts/misc/xetex/fontmapping/qtex/qtex-text.tec"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Frank Langbein <frank@langbein.org>"
+SPDX-License-Identifier = "LPPL-1.3c"

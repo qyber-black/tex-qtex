@@ -4,7 +4,7 @@
 % SPDX-License-Identifier: LPPL-1.3c
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{qslides}[2026/09/01 Qyber slides class]
+\ProvidesClass{qslides}[2026/12/11 Qyber slides class]
 
 % Ensure qtex knows this is a slides document
 \PassOptionsToPackage{slides}{qtex}
@@ -57,13 +57,27 @@
 \fi
 \LoadClass[aspectratio=169,t]{beamer}%
 
+% qtex redefines \title, \author and \date for its own metadata. Keep
+% beamer's versions too, so that \title[short]{long} etc. work and beamer
+% gets its short title, author (header bar, PDF author) and date.
+\let\qslides@beamer@title\title
+\let\qslides@beamer@author\author
+\let\qslides@beamer@date\date
+
 \RequirePackage{qtex}
 \RequirePackage{bibentry}
 
-% Override qtex's link text colour for slides:
-% use fg_link_col (theme blue) instead of DarkBlue.
-\@ifundefined{qtex@orig@href}{}{%
-  \renewcommand{\href}[2]{\qtex@orig@href{#1}{\textcolor{fg_link_col}{#2}}}%
+% Link text colour for slides: fg_link_col (theme blue) instead of DarkBlue.
+\hypersetup{urlcolor=fg_link_col}
+
+\def\title{\@dblarg\qslides@title}
+\long\def\qslides@title[#1]#2{\gdef\qtex@title{#2}\qslides@beamer@title[#1]{#2}}
+\def\author{\@dblarg\qslides@author}
+\long\def\qslides@author[#1]#2{\gdef\qtex@author{#2}\qslides@beamer@author[#1]{#2}}
+\def\date{\@dblarg\qslides@date}
+\long\def\qslides@date[#1]#2{%
+  \gdef\qtex@date{#2}\qslides@beamer@date[#1]{#2}%
+  \gdef\insertdate{\qtex@dateline}%
 }
 
 % Bridge qtex metadata into beamer's title/author/date inserts
@@ -103,8 +117,8 @@
       \node[anchor=south west,inner sep=0pt] at ([xshift=\beamer@leftmargin]current page.south west) {%
         \begin{beamercolorbox}[wd=\paperwidth,dp=0.5ex,ht=1.3ex,leftskip=0.75em,rightskip=0.75em]{footer}
           \usebeamerfont{date}\scriptsize
-          Copyright \textcopyright\ \ifstrempty{\qtex@licenseyear}{\number\year}{\qtex@licenseyear}\ %
-          \ifstrempty{\qtex@copyrightholder}{\qtex@author}{\qtex@copyrightholder}.%
+          Copyright \textcopyright\ \ifdefempty{\qtex@licenseyear}{\number\year}{\qtex@licenseyear}\ %
+          \ifdefempty{\qtex@copyrightholder}{\qtex@author}{\qtex@copyrightholder}.%
           \hfill
           Licensed under \qtex@lic@name\ (SPDX: \qtex@licenseid).%
         \end{beamercolorbox}%
@@ -152,6 +166,13 @@
 % Reset footnote counter and list at the start of every frame.
 \def\qslides@fn@reset{\gdef\qslides@fn@list{}\setcounter{footnote}{0}}
 \BeforeBeginEnvironment{frame}{\qslides@fn@reset}
+% Beamer typesets the frame body again for every overlay and resets the
+% footnote counter for each, but not this list: footnote 1 therefore starts
+% a new list, or every overlay after the first repeats the earlier notes.
+\newcommand{\qslides@fn@step}{%
+  \stepcounter{footnote}%
+  \ifnum\value{footnote}=\@ne \gdef\qslides@fn@list{}\fi
+}
 
 % Draw the footer bar with all accumulated footnotes (TikZ overlay).
 % \newblock is locally redefined to a space so bibentry references flow
@@ -176,7 +197,7 @@
 
 % \footnote{text}: insert [N] marker in the text, append to list, redraw bar.
 \renewcommand{\footnote}[1]{%
-  \stepcounter{footnote}%
+  \qslides@fn@step
   {\ [\textcolor{fg_ref_col}{\thefootnote}]}%
   \protected@xdef\qslides@fn@list{%
     \unexpanded\expandafter{\qslides@fn@list}%
@@ -198,28 +219,65 @@
 
 % --------------------------------------------------------------------------
 % Bibliography integration for slides: \citep / \citet put full references
-% into footnotes via \bibentry.  Optional arguments are not forwarded;
-% use \qslides@orig@citep / \qslides@orig@citet directly if needed.
+% into the footer bar via \bibentry, one footnote number per key. The inline
+% marker shows those numbers, so text and footer match (natbib's own marker
+% would show the bibliography number instead). Several keys and natbib's
+% optional notes work: \citep[pre][post]{a,b} gives [pre 1, 2, post];
+% \citep[post]{a} gives [1, post]; \citet{a} gives "Author [1]".
 % --------------------------------------------------------------------------
 \let\qslides@orig@citep\citep
 \let\qslides@orig@citet\citet
 \newcommand{\slidesbib}[1]{%
   \gdef\qslides@bibfile{#1}%
   \AtBeginDocument{%
-    \qtex@bib@selectstyle
+    % A natbib style in both citation modes: \bibentry cannot read the
+    % entries agsm (harvard) writes, so footer entries came out empty.
+    \bibliographystyle{plainnat}%
     \nobibliography{#1}%
   }%
 }
-\newcommand{\qslides@citep}[1]{%
-  \qslides@orig@citep{#1}%
-  \stepcounter{footnote}%
-  \qslides@fn@addcite{\thefootnote}{\bibentry{#1}}%
-}
-\newcommand{\qslides@citet}[1]{%
-  \qslides@orig@citet{#1}%
-  \stepcounter{footnote}%
-  \qslides@fn@addcite{\thefootnote}{\bibentry{#1}}%
-}
+\ExplSyntaxOn
+\seq_new:N \l__qslides_cite_seq
+\seq_new:N \l__qslides_author_seq
+% Footnote number and footer entry for each key; numbers into the sequence.
+\cs_new_protected:Npn \__qslides_cite_keys:n #1
+  {
+    \seq_clear:N \l__qslides_cite_seq
+    \clist_map_inline:nn {#1}
+      {
+        \qslides@fn@step
+        \seq_put_right:Nx \l__qslides_cite_seq { \thefootnote }
+        \qslides@fn@addcite { \thefootnote } { \bibentry {##1} }
+      }
+  }
+% [pre n1, n2, post] in the reference colour.
+\cs_new_protected:Npn \__qslides_cite_marker:nn #1#2
+  {
+    [ \textcolor { fg_ref_col }
+      {
+        \tl_if_blank:nF {#1} { #1 ~ }
+        \seq_use:Nn \l__qslides_cite_seq { , ~ }
+        \tl_if_blank:nF {#2} { , ~ #2 }
+      } ]
+  }
+\NewDocumentCommand \qslides@citep { o o m }
+  {
+    \__qslides_cite_keys:n {#3}
+    \IfValueTF {#2}
+      { \__qslides_cite_marker:nn {#1} {#2} }
+      { \IfValueTF {#1} { \__qslides_cite_marker:nn { } {#1} } { \__qslides_cite_marker:nn { } { } } }
+  }
+\NewDocumentCommand \qslides@citet { o o m }
+  {
+    \__qslides_cite_keys:n {#3}
+    \seq_clear:N \l__qslides_author_seq
+    \clist_map_inline:nn {#3} { \seq_put_right:Nn \l__qslides_author_seq { \citeauthor {##1} } }
+    \seq_use:Nnnn \l__qslides_author_seq { ~and~ } { ,~ } { ,~and~ } ~
+    \IfValueTF {#2}
+      { \__qslides_cite_marker:nn {#1} {#2} }
+      { \IfValueTF {#1} { \__qslides_cite_marker:nn { } {#1} } { \__qslides_cite_marker:nn { } { } } }
+  }
+\ExplSyntaxOff
 \AtBeginDocument{%
   \let\citep\qslides@citep
   \let\citet\qslides@citet
@@ -231,17 +289,19 @@
 
 % Headerless content box: just your content, no red title bar.
 % Optional: \begin{slidebox}[border] for a thin border; \begin{slidebox} for no border.
+% Text in the box is ragged right like the slide text: with a fixed right
+% margin and ragged2e's fixed word spaces every short line was underfull.
 \newbox\qslides@slidebox
 \newenvironment{slidebox}[1][]{%
   \def\qslides@slidebox@opt{#1}%
   \par\noindent
   \ifx\qslides@slidebox@opt\@empty
-    \begin{beamercolorbox}[wd=\linewidth,sep=0.75ex,leftskip=0.75ex,rightskip=0.75ex]{normal text}%
+    \begin{beamercolorbox}[wd=\linewidth,sep=0.75ex,leftskip=0.75ex,rightskip=0.75ex plus 1fil]{normal text}%
   \else
     \setlength{\fboxrule}{0.5pt}%
     \setlength{\fboxsep}{0pt}%
     \global\setbox\qslides@slidebox=\vbox\bgroup
-    \begin{beamercolorbox}[wd=\dimexpr\linewidth-2\fboxrule\relax,sep=0.75ex,leftskip=0.75ex,rightskip=0.75ex]{normal text}%
+    \begin{beamercolorbox}[wd=\dimexpr\linewidth-2\fboxrule\relax,sep=0.75ex,leftskip=0.75ex,rightskip=0.75ex plus 1fil]{normal text}%
   \fi
 }{%
   \ifx\qslides@slidebox@opt\@empty
@@ -299,7 +359,7 @@
 }
 
 % Convenience wrapper: set the URLs shown in the header/footer right box.
-% Usage: \slidesurls{\url{https://example.org/}\\\url{https://second.example/}}
+% Usage: \slidesurls{\url{https://example.org/}} (the box has room for one URL)
 \gdef\qslides@urls{}%
 \newcommand{\slidesurls}[1]{\gdef\qslides@urls{#1}}
 \AtBeginDocument{%

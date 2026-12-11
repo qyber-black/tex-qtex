@@ -3,6 +3,7 @@
 % SPDX-FileCopyrightText: 2026 Frank Langbein <frank@langbein.org>
 % SPDX-License-Identifier: LPPL-1.3c
 
+\ProvidesPackage{beamerouterthemeqyber}[2026/12/11 Qyber beamer outer theme]
 \mode<presentation>
 
 % Option to enable video footer mode
@@ -19,7 +20,8 @@
 % Command to enable video footer (for backward compatibility)
 \newcommand{\enablefooter}{\barfootertrue}
 
-% Header/footer URLs in the right-hand box (one per line, use \\).
+% Header/footer URL in the right-hand box, under the frame number and the
+% author. The box has room for one line: a second URL runs into the author.
 \newcommand{\qyberurls}{\url{https://qyber.black/}}
 \newcommand{\setqyberurls}[1]{\renewcommand{\qyberurls}{#1}}
 
@@ -49,11 +51,12 @@
     \fill[fg_head_col] (.8\paperwidth,0) rectangle(.79\paperwidth,\qyber@barheight);
     % Right-hand box: use slide background (bg_page_col) behind URL/author
     \useasboundingbox[fill=bg_page_col](.8\paperwidth,0) rectangle(\paperwidth,\qyber@barheight);
-    \node[anchor=east,fg_body_col,font=\scriptsize] at (\paperwidth,0.8){\normalfont\insertframenumber{} / \inserttotalframenumber};
-    \node[anchor=east,fg_body_col,font=\tiny] at (\paperwidth,0.35){%
+    % Frame number at the top; the URL (one line) on the bar's bottom edge,
+    % and the author just above it.
+    \node[anchor=north east,inner ysep=1pt,fg_body_col,font=\scriptsize] (qyberpage) at (\paperwidth,\qyber@barheight){\normalfont\insertframenumber{} / \inserttotalframenumber};
+    \node[anchor=base east,fg_body_col,font=\tiny,align=right] (qyberurl) at (\paperwidth,0){\qyberurls};
+    \node[anchor=south east,inner ysep=0pt,fg_body_col,font=\tiny] at (qyberurl.north east){%
       \ifx\qyber@authorurl\@empty\insertshortauthor\else\href{\qyber@authorurl}{\insertshortauthor}\fi};
-    % URLs: align baseline of lowest line with bar bottom
-    \node[anchor=base east,fg_body_col,font=\tiny,align=right] at (\paperwidth,0){\qyberurls};
     \end{tikzpicture}
     \end{beamercolorbox}
     \vskip-3pt
@@ -79,11 +82,12 @@
           \fill[fg_head_col] (.8\paperwidth,0) rectangle(.79\paperwidth,\qyber@barheight);
           % Right-hand box in footer: slide background behind URL/author
           \useasboundingbox[fill=bg_page_col](.8\paperwidth,0) rectangle(\paperwidth,\qyber@barheight);
-          \node[anchor=east,fg_body_col,font=\scriptsize] at (\paperwidth,0.8){\normalfont\insertframenumber{} / \inserttotalframenumber};
-          \node[anchor=east,fg_body_col,font=\tiny] at (\paperwidth,0.35){%
+          % Frame number at the top; the URL (one line) on the bar's bottom edge,
+          % and the author just above it.
+          \node[anchor=north east,inner ysep=1pt,fg_body_col,font=\scriptsize] (qyberpage) at (\paperwidth,\qyber@barheight){\normalfont\insertframenumber{} / \inserttotalframenumber};
+          \node[anchor=base east,fg_body_col,font=\tiny,align=right] (qyberurl) at (\paperwidth,0){\qyberurls};
+          \node[anchor=south east,inner ysep=0pt,fg_body_col,font=\tiny] at (qyberurl.north east){%
             \ifx\qyber@authorurl\@empty\insertshortauthor\else\href{\qyber@authorurl}{\insertshortauthor}\fi};
-          % URLs: align baseline of lowest line with bar bottom
-          \node[anchor=base east,fg_body_col,font=\tiny,align=right] at (\paperwidth,0){\qyberurls};
           \end{tikzpicture}
         \end{beamercolorbox}%
       }\vskip2pt%

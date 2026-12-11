@@ -26,7 +26,13 @@
 *.nav
 *.snm
 *.vrb
+*.xdv
 examples/qbook/main.pdf
 examples/qarticle/main.pdf
 examples/qslides/main.pdf
 fonts/
+# but not the texmf tree (XeTeX font mapping qtex-text)
+!/texmf/fonts/
+
+# The test build directory
+/build/

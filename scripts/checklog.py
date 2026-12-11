@@ -11,9 +11,9 @@ always GNU grep: ugrep's -c prints nothing rather than 0 when there is
 no match, which in a pipeline reads exactly like success and has hidden
 dozens of overfull boxes in a document reported as clean.
 
-Overfull boxes below the threshold are ignored: microtype and
-ragged-right typesetting leave a scatter of sub-point overruns that are
-invisible on the page.
+Overfull boxes (\\hbox and \\vbox) below the threshold are ignored:
+microtype and ragged-right typesetting leave a scatter of sub-point
+overruns that are invisible on the page.
 
 Usage: checklog.py [-t PT] LOG [LOG ...]
 """
@@ -32,9 +32,17 @@ def check(path: str, thresh: float, label: str = "") -> bool:
         print(f"{head}\n  cannot read: {exc}")
         return False
 
-    undef = re.findall(r"(?:Reference|Citation) [^\n]*undefined", log)
-    boxes = [(float(w), ctx.strip()) for w, ctx in
-             re.findall(r"Overfull \\hbox \(([0-9.]+)pt too wide\)[ ]*([^\n]*)",
+    # TeX wraps log lines at 79 columns, so a warning with a long key can be
+    # split across lines; match across the break, and also take LaTeX's and
+    # natbib's end-of-run summary, which is never split.
+    undef = [re.sub(r"\s*\n\s*", "", u) for u in
+             re.findall(r"(?:Reference|Citation) `.{0,400}?' (?:on page\s*\S+\s*)?u\n?n\n?d\n?e\n?f\n?i\n?n\n?e\n?d",
+                        log, flags=re.S)]
+    if not undef and re.search(r"There were undefined (?:references|citations)", log):
+        undef = ["There were undefined references or citations (see the log)"]
+    # Overfull \vbox too: text or a float taller than the page.
+    boxes = [(float(w), f"{kind} {ctx.strip()}") for kind, w, ctx in
+             re.findall(r"Overfull (\\[hv]box) \(([0-9.]+)pt too (?:wide|high)\)[ ]*([^\n]*)",
                         log)]
     big = sorted([b for b in boxes if b[0] >= thresh], reverse=True)
 

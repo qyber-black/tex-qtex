@@ -1,0 +1,164 @@
+% SPDX-FileCopyrightText: 2026 Frank Langbein <frank@langbein.org>
+% SPDX-License-Identifier: LPPL-1.3c
+\section{Running Text}\label{sec:text}
+
+\epigraph{Typography exists to honour content.}{A common saying among typographers}
+
+\newthought{Most of a document} is plain running text, so most of a style's
+decisions are about plain running text: the font and its size, the length of
+a line, the space between lines and between paragraphs, and what happens at
+the end of a line. This section is a long stretch of such text, with the
+small things that turn up in it. Nothing here is exotic; that is the point.
+A style that handles ordinary paragraphs well has done most of its work.
+
+The body is set in a sans-serif or a serif face at twelve points, with lines
+of about eighty-five characters. That is at the long end of what reads
+comfortably, which is the price of a compact page; the generous space
+between paragraphs and the ragged right margin compensate for it. Ragged
+right means that every word space has the same width and lines simply end
+early when the next word does not fit. Justified text, the alternative,
+stretches the spaces of each line to fill the measure, which looks tidier
+from a distance and is harder to read when the spaces become uneven.
+
+\subsection{Paragraphs and line breaks}\label{sec:paragraphs}
+
+\TeX{} breaks a paragraph into lines as a whole rather than one line at a
+time. It considers every possible break, gives each line a cost that grows
+with the amount of white space the line would need, adds penalties for
+hyphens and for consecutive hyphenated lines, and chooses the sequence of
+breaks with the lowest total cost \citep{knuth1984texbook}. A long word near
+the end of a line can therefore change where the lines of the whole
+paragraph end, and two paragraphs that differ by a single letter may look
+quite different. This is also why the same text can break differently on
+two machines when the widths of its characters differ in the last binary
+digit: where two ways of breaking a paragraph cost almost the same, a
+difference far too small to see decides between them.
+
+Hyphenation follows patterns for the document language, here British
+English. Words such as characterisation, internationalisation,
+representative and extraordinary are hyphenated where the patterns allow
+it, and compound words already containing a hyphen, such as well-known or
+state-of-the-art, break only at their own hyphens. A hyphen that must not
+be broken at is written as a non-breaking hyphen, and a space that must not
+become a line break is a tie, as in page~12 or Figure~3. Abbreviations need
+care too: after e.g.\@ and i.e.\@ the space is an ordinary word space, and
+with the single word space after full stops that the classes use there is
+no difference between the space after an abbreviation and the space after
+a sentence anyway.
+
+\subsection{Emphasis, families and shapes}\label{sec:emphasis}
+
+Emphasis is \emph{italic in running text}, and \emph{inside emphasis an
+\emph{embedded emphasis} turns upright again}. Strong emphasis is
+\textbf{bold}, which is better kept for headings and labels than used in
+sentences. Small capitals suit acronyms written out in full and the opening
+words of a section, \textsc{as here}. The other families are available
+inside a paragraph: \textrm{this is the roman family}, \textsf{this is the
+sans family} and \texttt{this is the typewriter family}. Combinations work
+as expected: \textbf{\emph{bold italic}}, \textsf{\textbf{bold sans}} and
+\texttt{\textbf{bold typewriter}}.
+
+\subsection{Quotation marks, dashes and other punctuation}\label{sec:punctuation}
+
+Opening and closing quotation marks are typed as two grave accents and two
+apostrophes: ``double quotes'' and `single quotes', with `nested ``double''
+quotes' inside. The \texttt{csquotes} package chooses them by language:
+\enquote{an outer quotation with \enquote{an inner one}}. A straight
+quotation mark, as in a measurement of 12" or a program string "text", is
+typed directly and stays straight with every engine.
+
+There are three dashes. A hyphen joins words, as in two-sided. An en dash
+marks a range, as in pages 10--20 or the years 1984--2004, and a
+relationship, as in the pdf\TeX--Lua\TeX{} comparison. An em dash---used
+sparingly---sets off a remark; British usage prefers a spaced en dash
+instead -- like this. An ellipsis is typed \verb|\dots| and gives a single
+glyph\dots{} with the spacing the font intends. Other marks of punctuation
+need no attention: colons: semicolons; question marks? and exclamation
+marks! The section sign \S, the paragraph sign \P, the dagger \dag{} and the
+degree sign in 21\,\textdegree C are available as commands.
+
+\subsection{Accents and other languages}\label{sec:accents}
+
+Words from other languages keep their accents: caf\'e, na\"ive,
+r\'esum\'e, G\"odel, Erd\H{o}s, Dvo\v{r}\'ak, \AA{}ngstr\"om, S\o{}ren,
+stra\ss{}e and \c{c}a va. A whole phrase in another language is best
+marked with \verb|\foreignlanguage|, so that it is hyphenated by that
+language's patterns; the language has to be loaded with \texttt{babel}
+first, and its hyphenation patterns have to be installed for every engine
+that sets the document.
+
+\subsection{Numbers, units and dates}\label{sec:numbers}
+
+Numbers in running text use proportional figures, which fit the rhythm of
+the letters around them: 1066, 1984 and 2026, or 3.14159. In a table the
+figures are tabular, all of one width, so that columns of numbers align;
+\cref{sec:tables} shows the difference. The \texttt{siunitx} package sets
+numbers and units consistently: \num{12345.678}, \num{1.6e-19},
+\SI{9.81}{\metre\per\second\squared}, \SI{3.0e8}{\metre\per\second} and
+\SIrange{10}{20}{\celsius}. Today is \today, in the format of the document
+language.
+
+\subsection{Long identifiers and addresses}\label{sec:code}
+
+Technical text is full of words that are not words: file names such as
+\code{scripts/build_example_document.py}, identifiers such as
+\code{numpy.linalg.eigh}, \code{a_rather_long_function_name_with_underscores}
+or \code{ModuleName.ClassName.method_name}, and addresses such as
+\url{https://example.org/documentation/latest/reference/index.html}. They
+cannot be hyphenated, and left alone they run into the margin. The
+\verb|\code| command allows a break after full stops, underscores, hyphens,
+colons and slashes, without adding a hyphen; \verb|\url| does the same for
+addresses. A link can also carry text: the \href{https://example.org/#section-2}{second
+section of an example page}, with a hash in its address. Short inline code
+is typed with \verb|\verb|, as in \verb|x = f(y, z)|.
+
+\subsection{Footnotes}\label{sec:footnotes}
+
+Footnotes are set below a short rule at the foot of the page.\footnote{A
+footnote is smaller than the text and set with its own line spacing.} They
+can be long and contain several sentences, which wrap onto further lines
+like any other paragraph.\footnote{This footnote is longer than the first.
+It continues over more than one line so that the space between the lines
+of a footnote, and between one footnote and the next, can be seen. It also
+contains a reference to \cref{sec:paragraphs} and a URL,
+\url{https://example.org/footnotes}.} Several footnotes on one page are
+numbered consecutively,\footnote{A third footnote.} and the numbering runs
+on through the document.
+
+\subsection{Quotations and verse}\label{sec:quotations}
+
+A short quotation stands in the text. A longer one is set off as a block,
+indented on both sides and in a smaller size:
+
+\begin{quote}
+  The purpose of a document style is to let the author forget about it.
+  Every decision taken once in the class is a decision that the hundred
+  documents written with it do not have to take again.
+\end{quote}
+
+A quotation of several paragraphs uses the \texttt{quotation} environment,
+which indents the first line of each paragraph:
+
+\begin{quotation}
+  The first paragraph of a long quotation. It runs on for a few lines so
+  that the indentation and the line length of the block are visible
+  against the text around it.
+
+  The second paragraph begins with an indented first line, which is how
+  the paragraphs of a quotation are told apart.
+\end{quotation}
+
+Verse keeps its line breaks:
+
+\begin{verse}
+  A line of verse that is short,\\
+  another that is shorter,\\
+  and a third that is long enough to wrap onto a second line of the page
+  so that its hanging indentation can be seen.
+\end{verse}
+
+\newthought{A new thought} begins with a few words in small capitals after
+a little space, a way of marking a change of subject that is lighter than
+a heading. The paragraph then continues as usual, and the line breaks after
+the small capitals are the same whichever engine sets them, because the
+letterspaced words sit in a box of fixed width.

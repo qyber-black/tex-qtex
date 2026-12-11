@@ -1,25 +1,63 @@
-@book{example-book,
-  author    = {Author, Anne and Writer, Bob},
-  title     = {Example Book Title},
-  year      = {2023},
-  publisher = {Example Press},
-  address   = {City}
+% Bibliography of the qbook example.
+%
+% The first three are real books. The entries whose keys start with
+% "example" are fictitious: they exist to show entry types and fields
+% (DOIs use the prefix 10.5555, reserved for examples).
+
+@book{knuth1984texbook,
+  author    = {Donald E. Knuth},
+  title     = {The {\TeX}book},
+  publisher = {Addison-Wesley},
+  year      = {1984}
 }
 
-@inproceedings{example-conf,
-  author    = {First, Alice and Second, Bob},
-  title     = {A Conference Paper Example},
-  booktitle = {Proceedings of the Example Conference},
-  pages     = {100--110},
-  year      = {2024}
+@book{lamport1994latex,
+  author    = {Leslie Lamport},
+  title     = {{\LaTeX}: A Document Preparation System},
+  edition   = {Second},
+  publisher = {Addison-Wesley},
+  year      = {1994}
 }
 
-@article{example-paper,
-  author  = {Doe, Jane and Smith, John},
-  title   = {An Example Research Article},
+@book{mittelbach2004companion,
+  author    = {Frank Mittelbach and Michel Goossens and Johannes Braams and David Carlisle and Chris Rowley},
+  title     = {The {\LaTeX} Companion},
+  edition   = {Second},
+  publisher = {Addison-Wesley},
+  year      = {2004}
+}
+
+@article{example2020article,
+  author  = {Ada Example and Ben Sample},
+  title   = {An example article with a {DOI} and page numbers},
   journal = {Journal of Examples},
-  volume  = {42},
-  number  = {1},
-  pages   = {1--10},
-  year    = {2024}
+  volume  = {12},
+  number  = {3},
+  pages   = {101--120},
+  year    = {2020},
+  doi     = {10.5555/12345678}
+}
+
+@inproceedings{example2022conference,
+  author    = {Chen Placeholder and Dana Illustrative and Eve Template},
+  title     = {Conference papers, proceedings and three authors},
+  booktitle = {Proceedings of the Example Conference},
+  pages     = {1--10},
+  year      = {2022},
+  doi       = {10.5555/87654321}
+}
+
+@misc{example2024online,
+  author       = {{Example Project}},
+  title        = {An online resource with a long {URL}},
+  howpublished = {\url{https://example.org/a/rather/long/path/to_a_resource_with_underscores/index.html}},
+  note         = {Accessed 1 January 2026},
+  year         = {2024}
+}
+
+@phdthesis{example2019thesis,
+  author = {Finn Fictitious},
+  title  = {A Thesis Entry: Long Titles with Subtitles and Several Words},
+  school = {Example University},
+  year   = {2019}
 }

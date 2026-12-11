@@ -1,0 +1,108 @@
+% SPDX-FileCopyrightText: 2026 Frank Langbein <frank@langbein.org>
+% SPDX-License-Identifier: LPPL-1.3c
+\section{Mathematics}\label{sec:maths}
+
+Mathematics takes its digits, operator names and upright letters from the
+text font, so that a number in a formula is the same number as in the
+sentence around it: the equation $x^2 + y^2 = 25$ has the solution
+$(3, 4)$, among others. Letters are italic, $f(x) = a x + b$, and so are
+Greek letters, $\alpha$, $\beta$, $\gamma$ and $\Omega$. Operator names are
+upright, as in $\sin\theta$, $\log n$ and $\max_{i} a_i$.
+
+\subsection{Displayed equations}
+
+A displayed equation is set on a line of its own and numbered on the
+right:
+\begin{equation}
+  \int_{-\infty}^{\infty} e^{-x^2} \, \mathrm{d}x = \sqrt{\pi}.
+  \label{eq:gauss}
+\end{equation}
+\Cref{eq:gauss} can be referred to by number. A derivation over several
+lines is aligned on its relation signs, with a number on the lines that are
+referred to and none on the others:
+\begin{align}
+  (a + b)^2 &= (a + b)(a + b) \notag\\
+            &= a^2 + ab + ba + b^2 \notag\\
+            &= a^2 + 2ab + b^2. \label{eq:binomial}
+\end{align}
+Several equations without a common alignment are gathered:
+\begin{gather}
+  \nabla \cdot \mathbf{E} = \frac{\rho}{\varepsilon_0}, \qquad
+  \nabla \cdot \mathbf{B} = 0, \\
+  \nabla \times \mathbf{E} = -\frac{\partial \mathbf{B}}{\partial t}, \qquad
+  \nabla \times \mathbf{B} = \mu_0 \mathbf{J}
+    + \mu_0 \varepsilon_0 \frac{\partial \mathbf{E}}{\partial t}.
+\end{gather}
+An equation too long for one line is broken with \texttt{multline}:
+\begin{multline}
+  p(x) = a_0 + a_1 x + a_2 x^2 + a_3 x^3 + a_4 x^4 + a_5 x^5 + a_6 x^6 \\
+         + a_7 x^7 + a_8 x^8 + a_9 x^9 + a_{10} x^{10} + a_{11} x^{11}.
+\end{multline}
+
+\subsection{Cases, matrices and delimiters}
+
+A function defined by cases:
+\[
+  \abs{x} =
+  \begin{cases}
+    x  & \text{if } x \ge 0, \\
+    -x & \text{otherwise},
+  \end{cases}
+\]
+a matrix and its determinant,
+\[
+  A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}, \qquad
+  \det A = \begin{vmatrix} a & b \\ c & d \end{vmatrix} = ad - bc,
+\]
+and a larger one in square brackets, with dots for the omitted entries:
+\[
+  I_n = \begin{bmatrix}
+    1 & 0 & \cdots & 0 \\
+    0 & 1 & \cdots & 0 \\
+    \vdots & \vdots & \ddots & \vdots \\
+    0 & 0 & \cdots & 1
+  \end{bmatrix}.
+\]
+Delimiters grow with their contents when asked to:
+$\norm*{\frac{x}{\abs{x}}} = 1$ for $x \ne 0$, and
+\[
+  \left( \sum_{k=1}^{n} \frac{1}{k^2} \right) < \frac{\pi^2}{6}
+  \quad\text{for every } n \in \mathbb{N}.
+\]
+
+\subsection{Alphabets and accents}
+
+The mathematical alphabets: $\mathrm{roman}$, $\mathit{italic}$,
+$\mathbf{bold}$, $\mathsf{sans}$, $\mathtt{typewriter}$,
+$\mathcal{ABC}$ and $\mathbb{RNZ}$, and bold symbols such as
+$\boldsymbol{\alpha}$ and $\boldsymbol{x}$. Accents sit over the letter they
+belong to: $\hat{x}$, $\bar{x}$, $\tilde{x}$, $\vec{x}$, $\dot{x}$,
+$\ddot{x}$, and wide ones over several letters, $\widehat{xyz}$ and
+$\overline{a + b}$.
+
+\subsection{Theorems and proofs}
+
+\begin{definition}\label{def:prime}
+  A natural number greater than 1 is \emph{prime} if its only positive
+  divisors are 1 and itself.
+\end{definition}
+
+\begin{theorem}[Euclid]\label{thm:primes}
+  There are infinitely many prime numbers.
+\end{theorem}
+
+\begin{proof}
+  Suppose there were only finitely many, $p_1, \dots, p_n$, and let
+  $N = p_1 p_2 \cdots p_n + 1$. No $p_i$ divides $N$, since each leaves the
+  remainder 1, so every prime divisor of $N$ is a prime not in the list,
+  which contradicts the assumption.
+\end{proof}
+
+\begin{lemma}\label{lem:gcd}
+  For integers $a$ and $b$, not both zero, $\gcd(a, b) = \gcd(b, a \bmod b)$.
+\end{lemma}
+
+\begin{remark}
+  \Cref{lem:gcd} is the step on which Euclid's algorithm in
+  \cref{alg:euclid} rests.
+\end{remark}

@@ -7,8 +7,8 @@
 \makeatletter
 \expandafter\def\csname qtex@licensetext@MIT\endcsname{%
   \begin{quote}\small\raggedright
-    MIT License. Copyright (c) \ifstrempty{\qtex@licenseyear}{\number\year}{\qtex@licenseyear}\ %
-    \ifstrempty{\qtex@copyrightholder}{\qtex@author}{\qtex@copyrightholder}.\\
+    MIT License. Copyright (c) \ifdefempty{\qtex@licenseyear}{\number\year}{\qtex@licenseyear}\ %
+    \ifdefempty{\qtex@copyrightholder}{\qtex@author}{\qtex@copyrightholder}.\\
     Full text: \url{https://spdx.org/licenses/MIT.html}
   \end{quote}%
 }

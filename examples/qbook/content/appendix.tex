@@ -1,0 +1,46 @@
+% SPDX-FileCopyrightText: 2026 Frank Langbein <frank@langbein.org>
+% SPDX-License-Identifier: LPPL-1.3c
+\chapter{Supplementary Tables}\label{app:tables}
+
+An appendix holds material that supports the main text without belonging
+in its flow: long tables, derivations, data descriptions. Its parts are
+numbered with letters, and its tables, figures and equations with the
+appendix letter.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Unit prefixes of the International System of Units.}
+  \label{tab:prefixes}
+  \begin{tabular}{llS[table-format=1.0e2]}
+    \toprule
+    Prefix & Symbol & {Factor} \\
+    \midrule
+    kilo  & k & 1e3 \\
+    mega  & M & 1e6 \\
+    giga  & G & 1e9 \\
+    milli & m & 1e-3 \\
+    micro & \textmu{} & 1e-6 \\
+    nano  & n & 1e-9 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{A derivation}\label{app:derivation}
+
+The sum of the first $n$ natural numbers follows from writing the sum
+twice, once forwards and once backwards, and adding the two term by term:
+\begin{align}
+  2 \sum_{k=1}^{n} k &= \sum_{k=1}^{n} \bigl(k + (n + 1 - k)\bigr) \notag\\
+                     &= n (n + 1), \notag\\
+  \intertext{so that}
+  \sum_{k=1}^{n} k   &= \frac{n (n + 1)}{2}. \label{eq:gaussum}
+\end{align}
+
+\chapter{Notes on This Document}\label{app:notes}
+
+This document exists to show the classes and to test them. The build runs
+it through pdf\LaTeX, Lua\LaTeX{} and Xe\LaTeX{} with several sets of class
+options and checks that every run finishes without errors, warnings or
+overfull lines, that the three engines produce the same pages, and that
+the fonts in the \acrshort{pdf} are the ones the classes choose.
+\Cref{eq:gaussum} closes it.

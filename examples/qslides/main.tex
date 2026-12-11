@@ -1,4 +1,4 @@
-% Example document using qslides class — comprehensive guide
+% Example document using qslides class -- comprehensive guide
 % Build from package root: make qslides  or  latexmk -pdf tex-qtex/examples/qslides/main.tex
 % SPDX-FileCopyrightText: 2026 Frank Langbein <frank@langbein.org>
 % SPDX-License-Identifier: LPPL-1.3c
@@ -17,21 +17,22 @@
 %TC:subst \string\ STR
 
 \documentclass[sans,numeric,titlesplit]{qslides}
+\usepackage[british]{babel}       % British English hyphenation, dates, names
 
 \title{Qyber Slides --- Compact Guide}
 \subtitle{qslides class \& Beamer features}
 \titlebox{%
   \centerline{\includegraphics[width=.5\linewidth]{example-image-a}}
   \smallskip
-  The \texttt{qslides} class extends Beamer with the Qyber dark theme,
-  custom blocks, layout helpers, and footer-based citations.
+  \texttt{qslides}: Beamer with the Qyber dark theme, custom blocks,
+  layout helpers and footer citations.
 }
 \author{Author Name}
 \date{\today}
 \copyrightholder{Frank Langbein}
 \licenseyear{2026}
 \license{LPPL-1.3c}
-\slidesurls{\url{https://qyber.black/}\\\url{https://langbein.org/}}
+\slidesurls{\url{https://qyber.black/}}
 \setqyberauthorurl{https://langbein.org/}
 \slidesbib{refs}
 
@@ -59,7 +60,7 @@
 \end{frame}
 
 % ==========================================================================
-%  PART I — QSLIDES-SPECIFIC FEATURES
+%  PART I -- QSLIDES-SPECIFIC FEATURES
 % ==========================================================================
 
 \section{Title Page}
@@ -107,8 +108,8 @@
 \begin{frame}{Preamble commands}
   \framesubtitle{URLs, author link, bibliography}
   \begin{block}{\texttt{\string\slidesurls\{\string\url\{...\}\}}}
-    Sets the URLs displayed in the header/footer right-hand box. Separate
-    multiple URLs with \texttt{\string\\}.
+    Sets the URL displayed in the header/footer right-hand box, under the
+    frame number and the author. The box has room for one URL.
   \end{block}
   \begin{block}{\texttt{\string\setqyberauthorurl\{https://...\}}}
     Makes the short author name in the header bar a clickable link.
@@ -513,7 +514,7 @@
 \end{frame}
 
 % ==========================================================================
-%  PART II — STANDARD BEAMER FEATURES (Qyber theme)
+%  PART II -- STANDARD BEAMER FEATURES (Qyber theme)
 % ==========================================================================
 
 \section{Overlays}
@@ -895,7 +896,7 @@
           \item[Layout] \texttt{slidebox}, \texttt{twocolumns}, \texttt{placebox}
           \item[Video] 5 layout modes + \texttt{\string\enablefooter}
           \item[Cite] \texttt{\string\citep}/\texttt{\string\citet} in footer
-          \item[Colours] Full named palette (\texttt{bg\_*}, \texttt{fg\_*}, \texttt{ac\_*})
+          \item[Colours] \texttt{bg\_*}, \texttt{fg\_*}, \texttt{ac\_*} palette
         \end{description}
       \end{block}
     \end{column}

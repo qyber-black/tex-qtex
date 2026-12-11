@@ -5,7 +5,7 @@
 % SPDX-License-Identifier: LPPL-1.3c
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{qarticle}[2026/09/01 Qyber article class]
+\ProvidesClass{qarticle}[2026/12/11 Qyber article class]
 
 \PassOptionsToPackage{article}{qtex}
 
@@ -44,14 +44,21 @@
 \renewcommand{\sectionmark}[1]{\markboth{\ifnum\c@secnumdepth>\z@\thesection\ \fi#1}{}}
 \renewcommand{\subsectionmark}[1]{\markright{\ifnum\c@secnumdepth>\m@ne\thesubsection\ \fi#1}}
 
+% Close the list files written while the .aux was read, and release the
+% streams: at \end{document} LaTeX writes list entries to any stream \tf@lof
+% etc. that is defined, and a closed one goes to the terminal and log.
+% \listoffigures (\@starttoc) allocates its own stream when it is used.
 \AtBeginDocument{%
   \@ifundefined{qtex@opened@lof}{}{\immediate\closeout\tf@lof}%
   \@ifundefined{qtex@opened@lot}{}{\immediate\closeout\tf@lot}%
   \@ifundefined{qtex@opened@loa}{}{\immediate\closeout\tf@loa}%
+  \global\let\tf@lof\relax
+  \global\let\tf@lot\relax
+  \global\let\tf@loa\relax
 }
 
 % ------------------------------------------------------------------------------
-% Abstract: no heading; rule above and below (same width as text); keywords inside; same vspace as title–author
+% Abstract: no heading; rule above and below (same width as text); keywords inside; same vspace as title--author
 % ------------------------------------------------------------------------------
 \renewenvironment{abstract}{%
   \par\vspace*{-\parskip}\vspace*{-\baselineskip}\noindent%
@@ -83,6 +90,8 @@
   \stepcounter{qarticle@authorcount}%
   \expandafter\gdef\csname qarticle@authorname@\theqarticle@authorcount\endcsname{#1}%
   \expandafter\gdef\csname qarticle@authordetails@\theqarticle@authorcount\endcsname{#2}%
+  % The first author is the copyright holder unless \copyrightholder is set.
+  \ifnum\value{qarticle@authorcount}=\@ne \gdef\qtex@author{#1}\fi
 }
 
 \newcommand{\printauthors}{%
@@ -95,8 +104,11 @@
       \else
         \expandafter\let\expandafter\qarticle@name\csname qarticle@authorname@\the\@tempcnta\endcsname
         \expandafter\let\expandafter\qarticle@details\csname qarticle@authordetails@\the\@tempcnta\endcsname
-        \par\noindent\textbf{\qarticle@name:}%
-        \ifx\qarticle@details\@empty\else\ \qarticle@details\fi
+        % The colon belongs to the details, not to the name: it was emitted before the test
+        % below, so an author with no affiliation rendered as "J. Gulati:" trailing a colon
+        % with nothing after it. Kept bold, as it was, by staying inside its own \textbf.
+        \par\noindent\textbf{\qarticle@name}%
+        \ifx\qarticle@details\@empty\else\textbf{:}\ \qarticle@details\fi
         \par\vspace{0.75\baselineskip}%
       \fi
     \ifnum\@tempcnta < \value{qarticle@authorcount}\relax \repeat
@@ -104,7 +116,7 @@
 }
 
 % ------------------------------------------------------------------------------
-% Maketitle: article-style (no titlepage) — title, author, institution, date
+% Maketitle: article-style (no titlepage) -- title, author, institution, date
 % Use \begin{abstract}...\end{abstract} after \maketitle for the abstract.
 % \maketitlewithabstract{...} is a shorthand for \maketitle + abstract block.
 % ------------------------------------------------------------------------------
@@ -173,8 +185,8 @@
   \ifqtex@license
     \qtex@resolvelicense
     \section*{License}\label{sec:license}{\small%
-    Copyright\ \textcopyright\ \ifstrempty{\qtex@licenseyear}{\number\year}{\qtex@licenseyear}\ %
-    \ifstrempty{\qtex@copyrightholder}{\qtex@author}{\qtex@copyrightholder}.\\
+    Copyright\ \textcopyright\ \ifdefempty{\qtex@licenseyear}{\number\year}{\qtex@licenseyear}\ %
+    \ifdefempty{\qtex@copyrightholder}{\qtex@author}{\qtex@copyrightholder}.\\
     % REUSE-IgnoreStart
     This work is licensed under the \qtex@lic@name.\\{\ttfamily SPDX-License-Identifier: \qtex@licenseid}\\
     % REUSE-IgnoreEnd

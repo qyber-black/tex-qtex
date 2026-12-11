@@ -4,7 +4,7 @@
 % SPDX-License-Identifier: LPPL-1.3c
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{qbook}[2026/09/01 Qyber book class]
+\ProvidesClass{qbook}[2026/12/11 Qyber book class]
 
 \PassOptionsToPackage{book}{qtex}
 
@@ -31,6 +31,9 @@
 \DeclareOption{raggedright}{\qbook@fwd{raggedright}}
 \DeclareOption{justified}{\qbook@fwd{justified}}
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{book}}
+% One-sided by default, as qtex assumes (book itself defaults to twoside);
+% an explicit twoside option still wins, as book processes it after oneside.
+\PassOptionsToClass{oneside}{book}
 
 \ProcessOptions\relax
 \LoadClass[12pt,a4paper]{book}
@@ -45,6 +48,11 @@
   \@ifundefined{qtex@opened@lof}{}{\immediate\closeout\tf@lof}%
   \@ifundefined{qtex@opened@lot}{}{\immediate\closeout\tf@lot}%
   \@ifundefined{qtex@opened@loa}{}{\immediate\closeout\tf@loa}%
+  % Release the streams: at \end{document} LaTeX writes list entries to any
+  % defined \tf@lof etc., and a closed one goes to the terminal and log.
+  \global\let\tf@lof\relax
+  \global\let\tf@lot\relax
+  \global\let\tf@loa\relax
   \@mainmatterfalse
   \pagenumbering{roman}%
   \setcounter{secnumdepth}{-1}%
@@ -73,16 +81,16 @@
 }
 \let\qbook@orig@subsection\subsection
 \renewcommand{\subsection}{%
-  \if@mainmatter\else
+  \if@mainmatter\else\ifqbook@inappendix\else
     \PackageWarning{qbook}{Do not use \string\subsection\space in front matter; use \string\section\space only}%
-  \fi
+  \fi\fi
   \qbook@orig@subsection
 }
 \let\qbook@orig@subsubsection\subsubsection
 \renewcommand{\subsubsection}{%
-  \if@mainmatter\else
+  \if@mainmatter\else\ifqbook@inappendix\else
     \PackageWarning{qbook}{Do not use \string\subsubsection\space in front matter; use \string\section\space only}%
-  \fi
+  \fi\fi
   \qbook@orig@subsubsection
 }
 
@@ -92,25 +100,23 @@
 \newlength{\qbook@headruleheight@thick}
 \setlength{\qbook@headruleheight@thick}{3.2pt}
 
+% Chapter opening pages carry only the page number above the rule: the
+% chapter title is on the page. The bar (and the chapter label) hang below
+% the rule in a box of no height, so the page number stands exactly where
+% the running head stands on every other page.
 \fancypagestyle{plainchapter}{%
   \fancyhf{}%
   \ifqtex@twoside
     \fancyhead[LE,RO]{\thepage}%
-    \fancyhead[LO,RE]{\textls[50]{\scshape\leftmark}}%
   \else
-    \fancyhead[L]{\textls[50]{\scshape\leftmark}}%
     \fancyhead[R]{\thepage}%
   \fi
   \renewcommand{\headrule}{%
-    \begingroup
-      \normalfont
-      \setlength{\dimen0}{3em}%
-      \vskip2pt
-      \hrule\@height\qtex@headruleheight\@width\headwidth
-      \vskip-\qtex@headruleheight
-      \hbox to\headwidth{\hfill\vrule\@height\qbook@headruleheight@thick\@width\dimen0}%
-      \vskip-0.3\baselineskip
-    \endgroup
+    \hrule\@height\qtex@headruleheight\@width\headwidth
+    \vskip-\qtex@headruleheight
+    \vbox to\z@{%
+      \hbox to\headwidth{\hfill\vrule\@height\qbook@headruleheight@thick\@width3em}%
+      \vss}%
   }%
   \renewcommand{\headrulewidth}{0pt}%
 }
@@ -118,48 +124,53 @@
   \fancyhf{}%
   \ifqtex@twoside
     \fancyhead[LE,RO]{\thepage}%
-    \fancyhead[LO,RE]{\textls[50]{\scshape\leftmark}}%
   \else
-    \fancyhead[L]{\textls[50]{\scshape\leftmark}}%
     \fancyhead[R]{\thepage}%
   \fi
   \renewcommand{\headrule}{%
-    \begingroup
+    \hrule\@height\qtex@headruleheight\@width\headwidth
+    \vskip-\qtex@headruleheight
+    \vbox to\z@{%
       \normalfont
-      \setlength{\dimen0}{0pt}%
-      \settowidth{\dimen0}{\Large\textls[50]{\scshape\ifqtex@italic\itshape\else\bfseries\fi\ \MakeUppercase{\@chapapp}~\qbook@chapterlabel}}%
-      \vskip2pt
-      \hrule\@height\qtex@headruleheight\@width\headwidth
-      \vskip-\qtex@headruleheight
-      \hbox to\headwidth{\hfill\vrule\@height\qbook@headruleheight@thick\@width\dimen0}%
-      \hbox to\headwidth{\hfill\Large\textls[50]{\scshape\ifqtex@italic\itshape\else\bfseries\fi \MakeUppercase{\@chapapp}~\qbook@chapterlabel}}%
-      \vskip-0.3\baselineskip
-    \endgroup
+      \setbox\z@\hbox{\Large\textls[50]{\qtex@scshape\ifqtex@italic\else\bfseries\fi\ \MakeUppercase{\@chapapp}~\qbook@chapterlabel}}%
+      \hbox to\headwidth{\hfill\vrule\@height\qbook@headruleheight@thick\@width\wd\z@}%
+      \hbox to\headwidth{\hfill\Large\textls[50]{\qtex@scshape\ifqtex@italic\else\bfseries\fi \MakeUppercase{\@chapapp}~\qbook@chapterlabel}}%
+      \vss}%
   }%
   \renewcommand{\headrulewidth}{0pt}%
+}
+
+% A page left blank so that a chapter starts on a right-hand page carries no
+% running head or page number.
+\renewcommand{\cleardoublepage}{%
+  \clearpage
+  \if@twoside\ifodd\c@page\else
+    \hbox{}\thispagestyle{empty}\newpage
+    \if@twocolumn\hbox{}\newpage\fi
+  \fi\fi
 }
 
 % ------------------------------------------------------------------------------
 % Chapter and appendix headings
 % ------------------------------------------------------------------------------
 \def\@makechapterhead#1{%
-  \vspace*{2\baselineskip}%
-  {\noindent\Huge\ifqtex@italic\itshape\else\bfseries\fi
+  \vspace*{\baselineskip}%
+  {\noindent\Huge\raggedright\ifqtex@italic\itshape\else\bfseries\fi
     \if@mainmatter
-      \thechapter.\ %
+      \thechapter\quad
     \else
       \ifqbook@inappendix
-        \qbook@chapterletter.\ %
+        \qbook@chapterletter\quad
       \fi
     \fi
     #1\par}%
-  \vspace{1.5\baselineskip}%
+  \vspace{\baselineskip}%
   \ifqtex@parindent \everypar{\noindent \everypar{}}\fi
 }
 \def\@makeschapterhead#1{%
-  \vspace*{2\baselineskip}%
-  {\noindent\Huge\ifqtex@italic\itshape\else\bfseries\fi #1\par}%
-  \vspace{1.5\baselineskip}%
+  \vspace*{\baselineskip}%
+  {\noindent\Huge\raggedright\ifqtex@italic\itshape\else\bfseries\fi #1\par}%
+  \vspace{\baselineskip}%
   \ifqtex@parindent \everypar{\noindent \everypar{}}\fi
 }
 
@@ -178,6 +189,9 @@
   \setcounter{section}{0}%
   \gdef\@chapapp{\appendixname}%
   \gdef\thechapter{\@Alph\c@chapter}%
+  % Distinct link targets: otherwise appendix A reuses chapter.1, section.1.1
+  % and so on, and links to the appendix land in chapter 1.
+  \gdef\theHchapter{appendix.\@Alph\c@chapter}%
   \gdef\thesection{\thechapter.\@arabic\c@section}%
   \gdef\thesubsection{\thesection.\@arabic\c@subsection}%
   \gdef\thesubsubsection{\thesubsection.\@arabic\c@subsubsection}%
@@ -211,13 +225,19 @@
   \pagestyle{plain}%
 }{}{}
 
+% Starred chapters: plainchapter page style on their first page, and their
+% title in the running head. (\apptocmd cannot append code that uses the
+% argument #1; it failed silently, so the head kept the previous chapter.)
+% Hook code is stored as given, so the parameter is a single #.
 \AtBeginDocument{%
-  \pretocmd{\@schapter}{\thispagestyle{plainchapter}}{}{}%
-  \apptocmd{\@schapter}{%
+  \let\qbook@orig@schapter\@schapter
+  \def\@schapter#1{%
+    \thispagestyle{plainchapter}%
+    \qbook@orig@schapter{#1}%
     \qbook@numberedchapterfalse
-    \chaptermark{##1}%
+    \chaptermark{#1}%
     \pagestyle{plain}%
-  }{}{}%
+  }%
 }
 
 \patchcmd{\tableofcontents}{\@starttoc{toc}}{\chaptermark{Contents}\thispagestyle{plainchapter}\@starttoc{toc}}{}{}
@@ -343,20 +363,25 @@
   \cleardoublepage
   \qbook@checklof
   \ifqtex@haslof
+    % The contents entry comes before the list, so that it points at the
+    % list's first page; \cleardoublepage puts the anchor on that page.
+    \cleardoublepage\phantomsection
+    \addcontentsline{toc}{chapter}{\listfigurename}%
     \listoffigures
-    \addcontentsline{toc}{chapter}{List of Figures}%
     \cleardoublepage
   \fi
   \qbook@checklot
   \ifqtex@haslot
+    \cleardoublepage\phantomsection
+    \addcontentsline{toc}{chapter}{\listtablename}%
     \listoftables
-    \addcontentsline{toc}{chapter}{List of Tables}%
     \cleardoublepage
   \fi
   \qbook@checkloa
   \ifqtex@hasloa
+    \cleardoublepage\phantomsection
+    \addcontentsline{toc}{chapter}{\@ifundefined{listalgorithmname}{List of Algorithms}{\listalgorithmname}}%
     \listofalgorithms
-    \addcontentsline{toc}{chapter}{List of Algorithms}%
     \cleardoublepage
   \fi
   \ifqtex@hasacronyms
@@ -375,8 +400,8 @@
   \vfill
   \begin{center}
     \ \vfill
-    Copyright\ \textcopyright\ \ifstrempty{\qtex@licenseyear}{\number\year}{\qtex@licenseyear}\ %
-    \ifstrempty{\qtex@copyrightholder}{\qtex@author}{\qtex@copyrightholder}\par
+    Copyright\ \textcopyright\ \ifdefempty{\qtex@licenseyear}{\number\year}{\qtex@licenseyear}\ %
+    \ifdefempty{\qtex@copyrightholder}{\qtex@author}{\qtex@copyrightholder}\par
     \vspace{1ex}
     % REUSE-IgnoreStart
     This work is licensed under the \qtex@lic@name.\\{\ttfamily SPDX-License-Identifier: \qtex@licenseid}\\
@@ -386,7 +411,7 @@
   \cleardoublepage
 }
 
-% Output on current page (no \begin{titlepage} so no leading \newpage → no empty p.1)
+% Output on current page (no \begin{titlepage} so no leading \newpage -> no empty p.1)
 % Generic book-style titlepage: title, author, optional extra line (degree),
 % affiliation/publisher (university), and date. No thesis/dissertation wording.
 \newcommand{\maketitlepage}{%
@@ -396,7 +421,7 @@
     {\Huge\bfseries \qtex@title\par}
     \vspace{3\baselineskip}
     {\LARGE \qtex@author\par}
-    \ifstrempty{\qtex@degree}{}{%
+    \ifdefempty{\qtex@degree}{}{%
       \vspace{2\baselineskip}%
       {\Large \qtex@degree\par}%
     }%
@@ -408,11 +433,23 @@
   \newpage
 }
 
-\newcommand{\dedication}[1]{%
-  \chapter[Dedication]{}\chaptermark{Dedication}%
+% Dedication: a page of its own, not listed in the contents. Given in the
+% preamble, \maketitle sets it straight after the copyright page, before the
+% abstract and the contents, where a book has it. Given in the document, it
+% is set where it stands.
+\def\qbook@dedication{}
+\newcommand{\qbook@printdedication}[1]{%
+  \chapter*{}\chaptermark{Dedication}%
   \ \hfill\parbox{0.5\textwidth}{\begin{flushright}\slshape
   #1%
   \end{flushright}}\hspace{2.4em}%
+}
+\newcommand{\dedication}[1]{%
+  \ifx\@nodocument\relax
+    \qbook@printdedication{#1}%
+  \else
+    \gdef\qbook@dedication{#1}%
+  \fi
 }
 
 \renewcommand{\maketitle}[1]{%
@@ -422,6 +459,10 @@
   \else
     \cleardoublepage
   \fi
+  \ifdefempty{\qbook@dedication}{}{%
+    \expandafter\qbook@printdedication\expandafter{\qbook@dedication}%
+    \cleardoublepage
+  }%
   \begingroup
     \chapter{Abstract}%
     #1%
@@ -452,8 +493,7 @@
     \expandafter\@ifundefined\expandafter{\qtex@lic@textcs}{%
       The full license text is available at: \url{\qtex@lic@url}\par
     }{%
-      \small
-      \@nameuse{\qtex@lic@textcs}%
+      {\small\@nameuse{\qtex@lic@textcs}\par}%
     }%
     \vspace{2\baselineskip}%
   \fi

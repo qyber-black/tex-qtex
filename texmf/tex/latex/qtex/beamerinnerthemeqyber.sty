@@ -3,36 +3,49 @@
 % SPDX-FileCopyrightText: 2026 Frank Langbein <frank@langbein.org>
 % SPDX-License-Identifier: LPPL-1.3c
 
+\ProvidesPackage{beamerinnerthemeqyber}[2026/12/11 Qyber beamer inner theme]
 \mode<presentation>
 
-% Commands to set layout modes (direct TikZ approach)
-\newcommand{\setlayoutfull}{}
-\newcommand{\setlayoutleft}{
-  \begin{tikzpicture}[remember picture,overlay]
-  \fill[color=bg_page_col] (current page.south west) rectangle ([xshift=0.6\paperwidth]current page.south east);
-  \fill[color=bg_video_col] ([xshift=0.6\paperwidth]current page.south west) rectangle (current page.north east);
-  \end{tikzpicture}
+% Commands to set the layout of the current frame; use them first in the
+% frame body. The background template cannot do that (it is drawn before the
+% body runs), so these draw the same areas as the background templates of
+% the same name below, as an overlay, from just below the header bar to just
+% above the bottom. Between frames, use \setbeamertemplate{background}[...].
+% (The first rectangle of \setlayoutleft and \setlayoutright used to have
+% zero height, so half of each layout was never painted, and the areas were
+% drawn over the header bar.)
+\newcommand{\qyber@area}[5]{% colour, x0, y0, x1, y1 as fractions of the page
+  \fill[color=#1] ([xshift=#2\paperwidth,yshift=#3\paperheight]current page.south west)
+    rectangle ([xshift=#4\paperwidth,yshift=#5\paperheight]current page.south west);%
 }
-\newcommand{\setlayoutright}{
-  \begin{tikzpicture}[remember picture,overlay]
-  \fill[color=bg_video_col] (current page.south west) rectangle ([xshift=0.4\paperwidth]current page.south east);
-  \fill[color=bg_page_col] ([xshift=0.4\paperwidth]current page.south west) rectangle (current page.north east);
-  \end{tikzpicture}
+\newcommand{\qyber@layout}[1]{%
+  \begin{tikzpicture}[remember picture,overlay]#1\end{tikzpicture}%
 }
-\newcommand{\setlayoutcorner}{
-  \begin{tikzpicture}[remember picture,overlay]
-  \fill[color=bg_page_col] (current page.south west) rectangle (current page.north east);
-  \fill[color=bg_video_col] (current page.south west) rectangle ([xshift=0.25\paperwidth,yshift=0.25\paperheight]current page.south west);
-  \end{tikzpicture}
-}
-\newcommand{\setlayoutoverlay}{
-  \begin{tikzpicture}[remember picture,overlay]
-  \fill[color=bg_video_col] (current page.south west) rectangle (current page.north east);
-  \fill[color=bg_page_col] (current page.south west) rectangle ([xshift=0.4\paperwidth,yshift=0.8\paperheight]current page.south west);
-  \end{tikzpicture}
-}
+\newcommand{\setlayoutfull}{\qyber@layout{\qyber@area{bg_page_col}{0}{0}{1}{.89}}}
+\newcommand{\setlayoutleft}{\qyber@layout{%
+  \qyber@area{bg_page_col}{0}{.01}{.6}{.89}%
+  \qyber@area{bg_video_col}{.6}{.01}{1}{.89}}}
+\newcommand{\setlayoutright}{\qyber@layout{%
+  \qyber@area{bg_video_col}{0}{0}{.4}{.89}%
+  \qyber@area{bg_page_col}{.4}{0}{1}{.89}}}
+\newcommand{\setlayoutcorner}{\qyber@layout{%
+  \qyber@area{bg_page_col}{0}{0}{1}{.89}%
+  \ifcornerposition
+    \qyber@area{bg_video_col}{.75}{.75}{1}{.89}%
+  \else
+    \qyber@area{bg_video_col}{0}{.75}{.25}{.89}%
+  \fi}}
+\newcommand{\setlayoutoverlay}{\qyber@layout{%
+  \qyber@area{bg_video_col}{0}{0}{1}{.89}%
+  \ifcornerposition
+    \qyber@area{bg_page_col}{.6}{.1}{1}{.89}%
+  \else
+    \qyber@area{bg_page_col}{0}{.1}{.4}{.89}%
+  \fi}}
 
-% Corner position commands
+% Corner position commands (left by default)
+\newif\ifcornerposition
+\cornerpositionfalse
 \newcommand{\setcornerleft}{\cornerpositionfalse}
 \newcommand{\setcornerright}{\cornerpositiontrue}
 
@@ -40,14 +53,12 @@
 \definecolor{bg_video_col}{rgb}{0.0,0.0,0.0}
 \newcommand{\setvideocolor}[1]{\definecolor{bg_video_col}{rgb}{#1}}
 
-% Default background template (full layout)
-\setbeamertemplate{background}[layoutfull]
 
 % Layout commands for use within regular frames
 % These commands change the layout for the current frame
 
 % Define frame templates for each layout
-\defbeamertemplate*{background}{layoutleft}{
+\defbeamertemplate{background}{layoutleft}{
   \begin{tikzpicture}
   \useasboundingbox (0,0) rectangle(1\paperwidth,.9\paperheight);
   \fill[color=bg_page_col] (0,.01\paperheight) rectangle (0.6\paperwidth,.89\paperheight);
@@ -91,7 +102,9 @@
   \end{tikzpicture}
 }
 
-\defbeamertemplate{background}{layoutfull}{
+% The default (starred): the full layout. (layoutleft was starred, and the
+% \setbeamertemplate meant to select this one ran before it was defined.)
+\defbeamertemplate*{background}{layoutfull}{
   \begin{tikzpicture}
   \useasboundingbox (0,0) rectangle(1\paperwidth,.9\paperheight);
   \fill[color=bg_page_col] (0,0) rectangle (1\paperwidth,.9\paperheight);
