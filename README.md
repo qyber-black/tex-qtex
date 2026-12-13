@@ -134,7 +134,13 @@ Override the acronym file: `\renewcommand{\qtexacronymfile}{yourfile.tex}` in th
   they are ordinary groups and floats, so a document compiles either
   way. `\setfullwidthoverhang{1.5cm}` changes the overhang from its
   2cm default -- the page has 2.5cm side margins, so 2cm leaves 5mm to
-  the paper edge.
+  the paper edge. A larger overhang is reduced, with one warning, so that
+  full-width content always keeps 3mm to the paper edge. In
+  `fullwidthfigure` and `fullwidthtable` the caption takes the width of
+  the content, never less than the text width: a table that is wider
+  than the text gets a caption as wide as the table, not as wide as the
+  widened float. The float body is read as an argument to measure it, so
+  it cannot contain verbatim material.
 
 ## Page layout
 

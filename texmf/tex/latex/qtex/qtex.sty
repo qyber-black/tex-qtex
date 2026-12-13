@@ -927,34 +927,97 @@
 
 % The overhang each side. Settable by the document through
 % \setfullwidthoverhang; the page has 2.5cm side margins, so the default
-% 2cm leaves 5mm to the paper edge for full-width content.
+% 2cm leaves 5mm to the paper edge. The overhang in force is clamped where
+% it is used: full-width content keeps at least \qtex@fullwidth@edge to the
+% paper edge on every side margin (both pages of a two-sided layout), and a
+% larger request is reduced, with one warning.
 \newlength{\qtex@fullwidth@overhang}
 \setlength{\qtex@fullwidth@overhang}{2cm}
 \newcommand{\setfullwidthoverhang}[1]{%
   \setlength{\qtex@fullwidth@overhang}{#1}%
 }
+\newlength{\qtex@fullwidth@edge}
+\setlength{\qtex@fullwidth@edge}{3mm}
+\newlength{\qtex@fullwidth@use}
+\newlength{\qtex@fullwidth@room}
+\newif\ifqtex@fullwidth@warned
+\newcommand{\qtex@fullwidth@limit}[1]{%
+  \setlength{\qtex@fullwidth@room}{\dimexpr #1-\qtex@fullwidth@edge\relax}%
+  \ifdim\qtex@fullwidth@room<\z@ \setlength{\qtex@fullwidth@room}{\z@}\fi
+  \ifdim\qtex@fullwidth@room<\qtex@fullwidth@use
+    \ifqtex@fullwidth@warned\else
+      \PackageWarningNoLine{qtex}{Full-width overhang \the\qtex@fullwidth@overhang\space
+        reduced to \the\qtex@fullwidth@room, to keep \the\qtex@fullwidth@edge\space
+        to the paper edge}%
+      \global\qtex@fullwidth@warnedtrue
+    \fi
+    \setlength{\qtex@fullwidth@use}{\qtex@fullwidth@room}%
+  \fi
+}
+\newcommand{\qtex@fullwidth@clamp}{%
+  \setlength{\qtex@fullwidth@use}{\qtex@fullwidth@overhang}%
+  \qtex@fullwidth@limit{\dimexpr 1in+\hoffset+\oddsidemargin\relax}%
+  \qtex@fullwidth@limit{\dimexpr\paperwidth-1in-\hoffset-\oddsidemargin-\textwidth\relax}%
+  \if@twoside
+    \qtex@fullwidth@limit{\dimexpr 1in+\hoffset+\evensidemargin\relax}%
+    \qtex@fullwidth@limit{\dimexpr\paperwidth-1in-\hoffset-\evensidemargin-\textwidth\relax}%
+  \fi
+}
 \ifqtex@fullwidth
+  \RequirePackage{varwidth}
+  % A full-width float's caption takes the width of its content, not of the
+  % widened float: the body is first set at its natural width with captions,
+  % labels, notes and counter steps switched off, and the caption width is
+  % that width, but never less than \textwidth, as in an ordinary float. The
+  % body is read as an argument, so it cannot contain verbatim material.
+  \newsavebox{\qtex@fullwidth@box}
+  \newlength{\qtex@fullwidth@capwidth}
+  \newcommand{\qtex@fullwidth@nocaption}[2][]{}
+  \newcommand{\qtex@fullwidth@measure}[1]{%
+    \begingroup
+      \renewcommand{\caption}{\@ifstar\qtex@fullwidth@nocaption\qtex@fullwidth@nocaption}%
+      \let\label\@gobble
+      \renewcommand{\footnote}[2][]{}%
+      \renewcommand{\footnotemark}[1][]{}%
+      \let\index\@gobble
+      \let\stepcounter\@gobble
+      \let\refstepcounter\@gobble
+      \let\addcontentsline\@gobblethree
+      \sbox{\qtex@fullwidth@box}{\begin{varwidth}{\linewidth}#1\end{varwidth}}%
+      \global\qtex@fullwidth@capwidth=\wd\qtex@fullwidth@box
+    \endgroup
+    \ifdim\qtex@fullwidth@capwidth<\textwidth
+      \setlength{\qtex@fullwidth@capwidth}{\textwidth}%
+    \fi
+  }
   \newenvironment{fullwidth}{%
-    \begin{adjustwidth}{-\qtex@fullwidth@overhang}{-\qtex@fullwidth@overhang}%
+    \qtex@fullwidth@clamp
+    \begin{adjustwidth}{-\qtex@fullwidth@use}{-\qtex@fullwidth@use}%
   }{%
     \end{adjustwidth}%
   }
-  \newenvironment{fullwidthfigure}[1][htbp]{%
+  \NewDocumentEnvironment{fullwidthfigure}{O{htbp} +b}{%
     \begin{figure}[#1]%
-    \begin{adjustwidth}{-\qtex@fullwidth@overhang}{-\qtex@fullwidth@overhang}%
+    \qtex@fullwidth@clamp
+    \begin{adjustwidth}{-\qtex@fullwidth@use}{-\qtex@fullwidth@use}%
     \centering
-  }{%
+    \qtex@fullwidth@measure{#2}%
+    \captionsetup{width=\qtex@fullwidth@capwidth}%
+    #2%
     \end{adjustwidth}%
     \end{figure}%
-  }
-  \newenvironment{fullwidthtable}[1][htbp]{%
+  }{}
+  \NewDocumentEnvironment{fullwidthtable}{O{htbp} +b}{%
     \begin{table}[#1]%
-    \begin{adjustwidth}{-\qtex@fullwidth@overhang}{-\qtex@fullwidth@overhang}%
+    \qtex@fullwidth@clamp
+    \begin{adjustwidth}{-\qtex@fullwidth@use}{-\qtex@fullwidth@use}%
     \centering
-  }{%
+    \qtex@fullwidth@measure{#2}%
+    \captionsetup{width=\qtex@fullwidth@capwidth}%
+    #2%
     \end{adjustwidth}%
     \end{table}%
-  }
+  }{}
 \else
   % Without the option -- or when changepage is unavailable, which
   % disables it above -- these must still exist, or a document that uses
